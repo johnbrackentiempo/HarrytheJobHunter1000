@@ -1,0 +1,14 @@
+{
+  "name": "eu-jobs-scanner",
+  "version": "1.0.0",
+  "description": "Live scanner for EU institutional and EU policy jobs.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "refresh:snapshot": "node scripts/update-snapshot.js",
+    "check": "node --check server.js && node --check public/app.js && node --check public/jobs-snapshot.js && node --check scripts/update-snapshot.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

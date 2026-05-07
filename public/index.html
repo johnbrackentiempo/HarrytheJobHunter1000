@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EU Jobs Scanner</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-block">
+        <p class="eyebrow">CV-matched Brussels shortlist</p>
+        <h1>EU Jobs Dashboard</h1>
+        <p class="topbar-subtitle">The homepage is focused on the best currently open Brussels roles matched to the CV.</p>
+      </div>
+      <div class="topbar-actions">
+        <label class="profile-switcher">
+          <span>Mode</span>
+          <select id="profileSelect">
+            <option value="john">John mode</option>
+            <option value="marco">Marco mode</option>
+          </select>
+        </label>
+        <button id="refreshButton" class="primary-button" type="button" title="Scan sources now">
+          <span class="button-icon">&#8635;</span>
+          Scan latest jobs
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="summary-band" aria-label="Scan summary">
+        <div>
+          <strong id="jobCount">0</strong>
+          <span id="jobCountLabel">roles in view</span>
+        </div>
+        <div>
+          <strong id="priorityCount">0</strong>
+          <span>apply first</span>
+        </div>
+        <div>
+          <strong id="updatedAt">Waiting</strong>
+          <span>snapshot refresh</span>
+        </div>
+      </section>
+
+      <section class="workbench" aria-label="Job controls">
+        <div class="view-tabs" aria-label="Dashboard views">
+          <button class="view-tab active" data-view="active" type="button">Active <span data-count="active">0</span></button>
+          <button class="view-tab" data-view="saved" type="button">Saved <span data-count="saved">0</span></button>
+          <button class="view-tab" data-view="applied" type="button">Applied <span data-count="applied">0</span></button>
+          <button class="view-tab" data-view="dismissed" type="button">Dismissed <span data-count="dismissed">0</span></button>
+          <button class="view-tab" data-view="excluded" type="button">Excluded <span data-count="excluded">0</span></button>
+        </div>
+
+        <div class="controls" aria-label="Job filters">
+          <label class="search-field">
+            <span>Search roles</span>
+            <input id="searchInput" type="search" placeholder="trade, agri-food, economist, Commission">
+          </label>
+
+          <label class="select-field">
+            <span>Source</span>
+            <select id="sourceSelect">
+              <option value="All">All sources</option>
+            </select>
+          </label>
+
+          <label class="select-field">
+            <span>Sort</span>
+            <select id="sortSelect">
+              <option value="priority">Priority first</option>
+              <option value="deadline">Deadline soonest</option>
+              <option value="fit">CV fit</option>
+              <option value="source">Source</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Job type">
+          <button class="segment active" data-type="All" type="button">All</button>
+          <button class="segment" data-type="Latest" type="button">Latest</button>
+          <button class="segment" data-type="Institutional" type="button">Institutional</button>
+          <button class="segment" data-type="Policy" type="button">Policy</button>
+          <button class="segment" data-type="Embassy" type="button">Embassy</button>
+          <button class="segment" data-type="Trade Office" type="button">Trade</button>
+          <button class="segment" data-type="Project Management" type="button">Projects</button>
+          <button class="segment" data-type="International Institution" type="button">International</button>
+          <button class="segment" data-type="Communications" type="button">Comms</button>
+          <button class="segment" data-type="Hidden Market" type="button">Hidden Market</button>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <section class="jobs-panel" aria-label="Latest jobs">
+          <div id="statusMessage" class="status-message">Loading the latest EU jobs...</div>
+          <div id="jobsList" class="jobs-list"></div>
+        </section>
+
+        <aside class="source-panel" aria-label="Career toolbox">
+          <div class="toolbox-tabs" role="tablist" aria-label="Career toolbox">
+            <button class="toolbox-tab active" data-toolbox="profile" type="button">Profile</button>
+            <button class="toolbox-tab" data-toolbox="tools" type="button">Toolbox</button>
+            <button class="toolbox-tab" data-toolbox="sources" type="button">Sources</button>
+          </div>
+
+          <div class="toolbox-panel active" data-toolbox-panel="profile">
+            <section class="side-section profile-card">
+              <div class="side-heading">
+                <h2>Profile Match</h2>
+                <span>John Bracken</span>
+              </div>
+              <p id="profileSummary" class="profile-summary"></p>
+              <div class="profile-tags">
+                <span>EU policy</span>
+                <span>Trade</span>
+                <span>Agri-food</span>
+                <span>Economics</span>
+              </div>
+            </section>
+
+            <details class="side-section" open>
+              <summary>Email Alert</summary>
+              <div class="email-panel">
+                <label class="email-field">
+                  <span>Send draft to</span>
+                  <input id="emailInput" type="email" placeholder="your@email.com">
+                </label>
+                <button id="emailDraftButton" class="secondary-button" type="button">Create alert draft</button>
+                <p id="emailStatus" class="email-status">Creates a draft only. You review and send it.</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="toolbox-panel" data-toolbox-panel="tools">
+            <section class="career-board compact-board" aria-label="Career command centre">
+              <section class="career-panel next-panel">
+                <div class="panel-heading">
+                  <p class="panel-kicker">Next moves</p>
+                  <h2>Action Queue</h2>
+                </div>
+                <div id="nextActions" class="next-actions"></div>
+              </section>
+
+              <section class="career-panel">
+                <div class="panel-heading">
+                  <p class="panel-kicker">Target map</p>
+                  <h2>Best Career Lanes</h2>
+                </div>
+                <div id="targetLanes" class="target-lanes"></div>
+              </section>
+
+              <section class="career-panel">
+                <div class="panel-heading">
+                  <p class="panel-kicker">This week</p>
+                  <h2>Search Rhythm</h2>
+                </div>
+                <div id="weeklyPlan" class="weekly-plan"></div>
+              </section>
+            </section>
+
+            <section class="source-intelligence compact-source-map" aria-label="Hidden source intelligence">
+              <div class="panel-heading">
+                <p class="panel-kicker">Hidden market</p>
+                <h2>Source Intelligence Map</h2>
+              </div>
+              <div id="sourceMap" class="source-map"></div>
+            </section>
+
+            <details class="side-section">
+              <summary>Application Kit</summary>
+              <div class="kit-links">
+                <a href="/application-kit/README.md" target="_blank">Priority plan</a>
+                <a href="/application-kit/career-command-centre.md" target="_blank">Career command centre</a>
+                <a href="/application-kit/marco-career-command-centre.md" target="_blank">Marco command centre</a>
+                <a href="/application-kit/top-role-positioning.md" target="_blank">Role positioning</a>
+                <a href="/application-kit/cv-tailoring-bank.md" target="_blank">CV tailoring bank</a>
+                <a href="/application-kit/commission-economist-cover-letter.md" target="_blank">Economist cover letter</a>
+                <a href="/application-kit/commission-policy-officer-cover-letter.md" target="_blank">Policy Officer cover letter</a>
+                <a href="/application-kit/commission-application-checklist.md" target="_blank">Commission checklist</a>
+                <a href="/application-kit/commission-cv-tailoring-notes.md" target="_blank">Commission CV notes</a>
+                <a href="/application-kit/expanded-source-strategy.md" target="_blank">Expanded sources</a>
+                <a href="/application-kit/hidden-market-source-strategy.md" target="_blank">Hidden-market strategy</a>
+                <a href="/application-kit/source-intelligence-map.md" target="_blank">Source intelligence map</a>
+                <a href="/application-kit/scan-channel-registry.md" target="_blank">Scan channel registry</a>
+                <a href="/application-kit/current-scan-protocol.md" target="_blank">Scan protocol</a>
+                <a href="/application-kit/brussels-embassy-scan.md" target="_blank">Embassy scan</a>
+                <a href="/application-kit/policy-communications-positioning.md" target="_blank">Policy/comms positioning</a>
+                <a href="/application-kit/application-tracker.csv" target="_blank">Tracker CSV</a>
+              </div>
+            </details>
+
+            <details class="side-section">
+              <summary>Outreach Kit</summary>
+              <div id="outreachList" class="outreach-list"></div>
+            </details>
+
+            <details class="side-section">
+              <summary>Role Signals</summary>
+              <div id="roleSignals" class="role-signals"></div>
+            </details>
+          </div>
+
+          <div class="toolbox-panel" data-toolbox-panel="sources">
+            <details class="side-section" open>
+              <summary>Hidden Market</summary>
+              <div id="hiddenMarketList" class="hidden-market-list"></div>
+            </details>
+
+            <details class="side-section" open>
+              <summary>Scanned Sources</summary>
+              <div id="sourceList" class="source-list"></div>
+            </details>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="jobs-snapshot.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
